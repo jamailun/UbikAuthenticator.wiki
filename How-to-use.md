@@ -22,6 +22,16 @@ Then, all your servers will have to do this API request:
 }
 ```
 
+### Workflow
+
+```mermaid
+sequenceDiagram
+participant S as Server
+participant U as UbikAuthenticator
+S ->> U  : /servers/register
+U -->> S : server_token
+```
+
 # Player authentication
 
 Now let's imagine that a player wants to log into their account. Throught the launcher (or anything really) you have to make the client call Ubik Authenticator with username, password and targeted server. Ubik Authenticator will check the authentication validity (user and password) in the accounts data storage (Redis or SQL). If the client authentication is legit, UbikAuth will return the player token and the server's adress.
@@ -63,19 +73,8 @@ Finally, for the server to check a player token's validity:
 ```
 The server will then get the player's UUID in the confirmation response; UUID that can be use to fetch data from the game's database for example.
 
-# Explanatory workflows
+### Workflow
 
-### Initial Workflow: servers registering
-
-```mermaid
-sequenceDiagram
-participant S as Server
-participant U as UbikAuthenticator
-S ->> U  : /servers/register
-U -->> S : server_token
-```
-
-### Active workflow : a client authenticates and connects to a server
 ```mermaid
 sequenceDiagram
   participant C as Client

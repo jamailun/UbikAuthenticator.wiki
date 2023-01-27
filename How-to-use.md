@@ -1,8 +1,7 @@
-# Server-side
+# First step: servers discovery
 
 Things to know for the game-server development. I will explain everything in a chronological order.
 
-## Initialisation: server anknownledgment
 
 In a first time, UbikAuthenticator will receive all registrations from your servers. Indeed, it' will be the job of UbikAuth to tell to clients where to connect: only the authenticator's endpoint has to be known from your services like website or launcher. That way if you change the server location it will be transparent for all those services.
 Moreover, all servers will have to know the `SECRET.server` of UbikAuthenticator: if not any bad actor could pretend their machine is an official host !
@@ -23,7 +22,7 @@ Then, all your servers will have to do this API request:
 }
 ```
 
-## Player authentication
+# Player authentication
 
 Now let's imagine that a player wants to log into their account. Throught the launcher (or anything really) you have to make the client call Ubik Authenticator with username, password and targeted server. Ubik Authenticator will check the authentication validity (user and password) in the accounts data storage (Redis or SQL). If the client authentication is legit, UbikAuth will return the player token and the server's adress.
 Then, the client has to connect to server on the selected address by giving the token. The server will check the token's validity by sending a confirmation request to UbikAuthenticator, to then allow the connection.

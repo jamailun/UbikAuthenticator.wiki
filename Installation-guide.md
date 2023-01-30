@@ -39,3 +39,44 @@ Here is a table containing all parameters:
 ### Additional notes:
 - The `fake` mode will store account data in the RAM and is transcient. To use for testing purposes only.
 - UbikAuthenticator will persist all keys on Redis, but be careful about it's configuration.
+
+# Account data structure
+
+As UbikAuthenticator handles account data by itself, it can be useful to store additional elements directly within. All storage and registration will vary accordingly to the structure definition. UbikAuthenticator has been created with customization in mind.
+
+## Modifing the account structure
+
+The file managing this structure is also `env.properties`, with the format"`STRUCT.account.<FIELD>=<VALUE>`"
+
+Here is a realist example:
+```properties
+STRUCT.account.username=@USERNAME
+STRUCT.account.password=@PASSWORD
+STRUCT.account.email=email REQUIRED UNIQUE
+STRUCT.account.firstname=string
+STRUCT.account.lastname=string
+STRUCT.account.birthdate=date REQUIRED
+STRUCT.account.mmr=float
+```
+
+### Syntax explanations
+
+This file must only contain `KEY=VALUE` elements, empty lines or commented lines. Two values are reserved and must be present: `@USERNAME` and `@PASSWORD`. Note that the name of the corresponding key can vary to correspond to your expectations.
+Any non-reserved value must be written as `<TYPE> [UNIQUE] [REQUIRED]` _(don't worry, 'unique' and 'required' can be interchanged)_.
+- `TYPE` describes the stored datatype. All allowed types will be listed after this paragraph.
+- `UNIQUE` means that one value can only exist once in all databases. For example here, you won't be able to share the same mail address between two accounts.
+- `REQUIRED` means that the field is not optional during registration or data update.
+
+### Allowed types
+
+| Type name | Details |
+|--|--|
+| `string` | A simple string, without any size limit. |
+| `email` | An email string. The validator's regex is modifiable. Limit of 64 characters. |
+| `integer` | An integer numeric value. |
+| `float` | An floating point numeric value. |
+| `boolean` | An integer value. |
+| `json` | Raw JSON. Must be syntaxically correct. |
+| `date` | A date, with the SQL format `yyyy-MM-dd` |
+
+**Note** if you are using the SQLite storage, be careful with migrations !

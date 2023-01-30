@@ -2,46 +2,40 @@ UbikAuhenticator was created to be quite polyvalent. As a consequence, some conf
 
 # First installation
 
-***TODO*** faire un fichier pour le faire automatiquement
-
-UbikAuthenticator will **require** `dotnet 6.0` and the following packages:
+UbikAuthenticator is meant to be use with a container. That said, you can just use dotnet CLI. Here's how you can install it:
 ```bash
-# 1) Install Dotnet on an DEBIAN machine.
-#    For more infos, go to Microsoft's website https://learn.microsoft.com/en-us/dotnet/core/install/linux-debian
-#    Remember, we want the SDK 6.0 !
-wget https://packages.microsoft.com/config/debian/11/packages-microsoft-prod.deb -O packages-microsoft-prod.deb
-sudo dpkg -i packages-microsoft-prod.deb
-rm packages-microsoft-prod.deb
-sudo apt-get update && sudo apt-get install -y aspnetcore-runtime-6.0
+# Get the repo
+git clone https://github.com/jamailun/UbikAuthenticator.git
+cd UbikAuthenticator
 
-# 2) Install the project, get lib and compile
-# ASP.Net
-dotnet add package Swashbuckle.AspNetCore
-# SQLite
-dotnet add package System.Data.SQLite.Core
-# Redis
-dotnet add package StackExchange.Redis
+# 1) You can use Docker. ONCE you've configured the environment, you can build and deplay with:
+# Build the image
+docker build -t ubik-authenticator -t Dockerfile .
+# Run the docker and expose the ports. the '-it' is for debugging, you can remove it in production. Here we also override a variable _(please don't do like that)_
+docker run -it -p 5000:80 -p 5001:443 -e "SECRET.admin=superPassword" ubik-authenticator
+
+# 2) With screen and dotnet:
+screen -d -m dotnet run
 ```
 # Configuration
 
-Once everything has been installed, let's configure some runtime environment. As an ASP.NET projects, parameters are added inside the [launchSettings.json](https://github.com/jamailun/UbikAuthenticator/blob/main/Properties/launchSettings.json) file.
+Once everything has been installed, let's configure some runtime environment. This project use a simplified properties format in the file [env.properties](https://github.com/jamailun/UbikAuthenticator/blob/main/env.properties) file.
 
 Here is a table containing all parameters:
 
 | Parameter name | Effect | Expected values |
 |--|--|--|
-| `ASPNETCORE_ENVIRONMENT`| ASP variable. Use "Production". | `{"Development", "Production"}` |
-| `SECRET_KEY`| The common secret all game-servers will share. They will need it to register. | __ |
+| `SECRET.admin`| The super secret, use for admin operations. | __ |
+| `SECRET.server`| The secret required for game servers, for registering and for account's token validation. | __ |
 | `SALT`| The salt used in password hashes. | __ |
 | `EMAIL_REGEX`| The regex used to validate emails. | _A regex string_ |
-| `IAUTH`| The mode of account database system to use. | `{"redis", "sqlite", "fake"}` |
-| `IAUTH.sqlite.path`|**SQLITE:** the path to the storage file. | _A local file path,_ `/var/ubikauth/storage.db` _for example_ |
-| `UAITH.redis.endpoints`| **REDIS:** A list of Redis endpoints. Separated by semi-colons. | _A string with the form_ `redis-endpoint-1:1234;redis-endpoint-2:1234`  |
-| `UAITH.redis.password`| **REDIS:** The password to use in the authentication process | __ |
-| `UAITH.redis.user`| **REDIS:** The username to use in the authentication process | __ |
+| `STORE`| The mode of account database system to use. | `{"redis", "sqlite", "fake"}` |
+| `STORE.sqlite.path`|**SQLITE:** the path to the storage file. | _A local file path,_ `/var/ubikauth/storage.db` _for example_ |
+| `STORE.redis.endpoints`| **REDIS:** A list of Redis endpoints. Separated by semi-colons. | _A string with the form_ `redis-endpoint-1:1234;redis-endpoint-2:1234`  |
+| `STORE.redis.password`| **REDIS:** The password to use in the authentication process | __ |
+| `STORE.redis.user`| **REDIS:** The username to use in the authentication process | __ |
 
 
 ### Additional notes:
 - The `fake` mode will store account data in the RAM and is transcient. To use for testing purposes only.
-- If you have only on Redis endpoint, don't put any `;` in the list.
-- UbikAuthenticator will persist all keys on Redis, but be careful about it's configuration;
+- UbikAuthenticator will persist all keys on Redis, but be careful about it's configuration.
